@@ -1,0 +1,110 @@
+name: Build APK Dangu
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["Dangu-source.zip", ".github/workflows/build.yml"]
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Hapus otomatis artifact lama (biar kuota tidak penuh)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts" --jq '.artifacts[].id' |
+            while read -r id; do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            done
+
+      - uses: actions/checkout@v4
+
+      - name: Ambil source Dangu (dari Dangu-source.zip di repo ini)
+        run: |
+          if [ ! -f Dangu-source.zip ]; then
+            echo "Dangu-source.zip belum ada di repo. Unggah dulu ke folder utama repo."
+            exit 1
+          fi
+          unzip -q Dangu-source.zip -d _unz
+          mv _unz/dangu dangu
+          rm -rf _unz
+          ls dangu
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Terima lisensi dan pasang platform Android 37
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          set +o pipefail
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" "platforms;android-37" || true
+          ls "$ANDROID_HOME/platforms"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Ambil kunci tanda tangan dari Secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secrets KEYSTORE_BASE64 / KEYSTORE_PASSWORD belum diisi."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/dangu.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/dangu.keystore" -storetype pkcs12 -storepass "$KEYSTORE_PASSWORD" -alias androiddebugkey
+
+      - name: Build APK
+        working-directory: dangu
+        env:
+          ORG_GRADLE_PROJECT_danguReleaseStoreFile: ${{ runner.temp }}/dangu.keystore
+          ORG_GRADLE_PROJECT_danguReleaseKeyAlias: androiddebugkey
+          ORG_GRADLE_PROJECT_danguReleaseStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Ringkasan error
+        if: failure()
+        run: |
+          LOG="$RUNNER_TEMP/build.log"
+          [ -f "$LOG" ] || { echo "Build belum sempat berjalan, lihat langkah yang merah."; exit 0; }
+          { grep '^e: ' "$LOG"; sed -n '/What went wrong/,/\* Try:/p' "$LOG"; } | head -80 > "$RUNNER_TEMP/error.txt"
+          cat "$RUNNER_TEMP/error.txt"
+          { echo '### Error build'; echo '```'; cat "$RUNNER_TEMP/error.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Ganti nama APK
+        run: |
+          mkdir -p out
+          cp dangu/app/build/outputs/apk/release/*.apk out/Dangu.apk
+          ls -la out
+
+      - name: Cek tanda tangan APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          A=$("$SIGNER" verify --print-certs out/Dangu.apk | grep -m1 "SHA-256" | awk '{print $NF}')
+          K=$(keytool -exportcert -keystore "$RUNNER_TEMP/dangu.keystore" -storetype pkcs12 -storepass "$KEYSTORE_PASSWORD" -alias androiddebugkey | sha256sum | awk '{print $1}')
+          echo "APK: $A"
+          echo "Keystore: $K"
+          [ "$A" = "$K" ]
+
+      - name: Rilis (agar APK mudah diunduh dari HP)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Dangu build ${{ github.run_number }}
+          files: out/Dangu.apk
