@@ -8,18 +8,27 @@ Aplikasi pemutar musik Android, rebuild dari basis open-source (GPL-3.0) dengan 
 
 ## Cara build (otomatis via GitHub Actions)
 
-Repo ini sengaja cuma berisi 3 hal:
+Isi repo:
 
-1. `Dangu-source.zip` — source lengkap aplikasi (folder `dangu/`)
-2. `dangu.keystore` — debug keystore standar Android, dipakai biar hasil APK antar-build selalu punya tanda tangan yang sama (jadi update APK gak perlu copot-pasang)
-3. `.github/workflows/build.yml` — workflow build
+1. `Dangu-source.zip`: source lengkap aplikasi (folder `dangu/`)
+2. `.github/workflows/build.yml`: workflow build
+3. `README.md`: berkas ini
 
-Setiap kali `Dangu-source.zip` diperbarui dan di-push ke `main`, GitHub Actions otomatis:
-1. Ekstrak `Dangu-source.zip` → folder `dangu/`
-2. Build APK debug (`:app:assembleDebug`)
-3. Terbitkan hasilnya di tab **Releases** sebagai `Dangu.apk`
+Kunci tanda tangan **tidak disimpan di repo**. Workflow mengambilnya dari GitHub Secrets (Settings → Secrets and variables → Actions):
 
-Bisa juga dipicu manual lewat tab **Actions** → pilih workflow "Build APK Dangu" → **Run workflow**.
+- `KEYSTORE_BASE64`: isi keystore dalam bentuk base64 (format PKCS12, alias `androiddebugkey`)
+- `KEYSTORE_PASSWORD`: kata sandi keystore
+
+Setiap kali `Dangu-source.zip` atau `build.yml` diperbarui di `main`, GitHub Actions otomatis:
+
+1. Mengekstrak `Dangu-source.zip` ke folder `dangu/`
+2. Membuat APK release (`:app:assembleRelease`)
+3. Memeriksa tanda tangan APK
+4. Menerbitkan `Dangu.apk` di tab **Releases**
+
+Bisa juga dipicu manual: tab **Actions** → "Build APK Dangu" → **Run workflow**.
+
+> Versi lama dengan package `id.dangu.music.preview` tidak tertimpa. Versi release terpasang sebagai aplikasi terpisah, jadi pindahkan data lewat cadangkan lalu pulihkan.
 
 ## Update aplikasi
 
