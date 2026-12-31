@@ -1,2 +1,2 @@
 Pembaruan sekarang diambil langsung dari GitHub
-Perbaikan pesan Pembaruan gagal saat memeriksa versi baru
+Tautan Telegram di Kebijakan & Privasi bisa diklik
