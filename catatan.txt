@@ -1,2 +1,2 @@
-Pembaruan otomatis dan tombol periksa pembaruan
-Unduh lagu dari server pribadi
+Pembaruan sekarang diambil langsung dari GitHub
+Perbaikan pesan Pembaruan gagal saat memeriksa versi baru
