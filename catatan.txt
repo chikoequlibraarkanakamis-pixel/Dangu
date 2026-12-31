@@ -1,2 +1,4 @@
-Pembaruan sekarang diambil langsung dari GitHub
-Tulisan Telegram di Kebijakan & Privasi bisa diklik
+Cadangan otomatis terjadwal: harian, mingguan, 2 minggu, atau bulanan
+Playlist dan pengaturan bisa dipulihkan setelah instal ulang
+Layar tetap menyala saat mengunduh pembaruan
+Kebijakan privasi diperbarui
