@@ -102,9 +102,30 @@ jobs:
           echo "Keystore: $K"
           [ "$A" = "$K" ]
 
+      - name: Buat version.json (untuk minggu.my.id)
+        env:
+          TAG: build-${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          g = open('dangu/app/build.gradle.kts').read()
+          notes = []
+          if os.path.exists('catatan.txt'):
+              notes = [l.strip().lstrip('-').strip() for l in open('catatan.txt', encoding='utf-8') if l.strip()]
+          json.dump({
+              'versionCode': int(re.search(r'versionCode = (\d+)', g).group(1)),
+              'versionName': re.search(r'versionName = "([^"]+)"', g).group(1),
+              'apk': 'https://github.com/%s/releases/download/%s/Dangu.apk' % (os.environ['GITHUB_REPOSITORY'], os.environ['TAG']),
+              'catatan': notes,
+          }, open('out/version.json', 'w'), ensure_ascii=False, indent=2)
+          PY
+          cat out/version.json
+
       - name: Rilis (agar APK mudah diunduh dari HP)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Dangu build ${{ github.run_number }}
-          files: out/Dangu.apk
+          files: |
+            out/Dangu.apk
+            out/version.json
