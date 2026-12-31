@@ -129,3 +129,24 @@ jobs:
           files: |
             out/Dangu.apk
             out/version.json
+
+      - name: Perbarui README (versi dan catatan)
+        run: |
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          python3 - <<'PY'
+          import json, re
+          v = json.load(open('out/version.json', encoding='utf-8'))
+          s = open('README.md', encoding='utf-8').read()
+          s = re.sub(r'(\*\*Versi saat ini\*\*: ).*', lambda m: '%s%s (code %d)' % (m.group(1), v['versionName'], v['versionCode']), s)
+          block = '<!-- catatan:mulai -->\n## Yang baru di %s\n\n%s\n<!-- catatan:selesai -->' % (v['versionName'], ''.join('- %s\n' % n for n in v['catatan']))
+          pattern = r'<!-- catatan:mulai -->.*?<!-- catatan:selesai -->'
+          if re.search(pattern, s, re.S):
+              s = re.sub(pattern, lambda m: block, s, flags=re.S)
+          else:
+              s = s.rstrip() + '\n\n' + block + '\n'
+          open('README.md', 'w', encoding='utf-8').write(s)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || { git commit -m "README: perbarui versi dan catatan" && git push origin "HEAD:$GITHUB_REF_NAME"; }
