@@ -50,3 +50,13 @@ Pengguna memilih satu folder dan jadwal (harian, mingguan, 2 minggu, atau bulana
 ## Catatan
 
 Fitur, status pengerjaan, dan riwayat diskusi proyek ini dicatat terpisah (tidak disertakan di repo publik ini).
+
+<!-- catatan:mulai -->
+## Yang baru di 5.21.0
+
+- Cadangan otomatis terjadwal: harian, mingguan, 2 minggu, atau bulanan
+- Playlist dan pengaturan bisa dipulihkan setelah instal ulang
+- Layar tetap menyala saat mengunduh pembaruan
+- Kebijakan privasi diperbarui
+
+<!-- catatan:selesai -->
