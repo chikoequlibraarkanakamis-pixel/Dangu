@@ -130,6 +130,17 @@ jobs:
             out/Dangu.apk
             out/version.json
 
+      - name: Hapus rilis lama (sisakan 3 terbaru)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName \
+            --jq '[.[].tagName | select(startswith("build-"))] | sort_by(ltrimstr("build-") | tonumber) | reverse | .[3:][]' |
+            while read -r tag; do
+              gh release delete "$tag" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag
+            done
+
       - name: Perbarui README (versi dan catatan)
         run: |
           git pull --rebase origin "$GITHUB_REF_NAME"
