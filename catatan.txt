@@ -1,3 +1,3 @@
-Halaman Dengarkan bersama tampilan baru
-Menu profil disusun ulang
-Panel kualitas audio tampilan baru
+Mode Bersama bisa landscape dan ada tombol putar layar
+Header Pustaka baru: unduhan dan cari
+Anggota ruangan berbaris ke samping
