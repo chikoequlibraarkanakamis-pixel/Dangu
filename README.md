@@ -3,7 +3,7 @@
 Aplikasi pemutar musik Android, rebuild dari basis open-source (GPL-3.0) dengan tema, ikon, dan fitur khas Dangu.
 
 - **Package**: `id.dangu.music`
-- **Versi saat ini**: 5.22.6 (code 679)
+- **Versi saat ini**: 5.22.7 (code 680)
 - **Lisensi**: GPL-3.0 — lihat lisensi komponen pihak ketiga di `app/licenses/` (JAudioTagger LGPL-2.1+, dan lain-lain) setelah source di-unzip
 
 ## Cara build (otomatis via GitHub Actions)
@@ -52,10 +52,9 @@ Pengguna memilih satu folder dan jadwal (harian, mingguan, 2 minggu, atau bulana
 Fitur, status pengerjaan, dan riwayat diskusi proyek ini dicatat terpisah (tidak disertakan di repo publik ini).
 
 <!-- catatan:mulai -->
-## Yang baru di 5.22.6
+## Yang baru di 5.22.7
 
-- Mode Bersama bisa landscape dan ada tombol putar layar
-- Header Pustaka baru: unduhan dan cari
-- Anggota ruangan berbaris ke samping
+- Rak kamu dan Terakhir diputar di Beranda
+- Chip Semua dan Wrapped di bawah sapaan
 
 <!-- catatan:selesai -->
