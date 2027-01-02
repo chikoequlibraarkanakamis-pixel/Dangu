@@ -1,4 +1,5 @@
-Cadangan otomatis terjadwal: harian, mingguan, 2 minggu, atau bulanan
-Playlist dan pengaturan bisa dipulihkan setelah instal ulang
-Layar tetap menyala saat mengunduh pembaruan
-Kebijakan privasi diperbarui
+Ikon Pustaka baru (rak gelombang)
+Lagu usulan yang diterima jadi lagu berikutnya
+Slider volume lebih pendek, tanpa efek karet
+Mode tidur tanpa ikon not
+Baris Timer di menu lagu tetap putih
