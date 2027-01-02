@@ -1,5 +1,3 @@
-Ikon Pustaka baru (rak gelombang)
-Lagu usulan yang diterima jadi lagu berikutnya
-Slider volume lebih pendek, tanpa efek karet
-Mode tidur tanpa ikon not
-Baris Timer di menu lagu tetap putih
+Sapaan Beranda jadi dua baris
+Tombol Timer aktif berwarna marun
+Popup playlist baru diperbarui
